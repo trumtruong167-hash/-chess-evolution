@@ -24,8 +24,9 @@
 <section class="section"><div class="eyebrow">CHESS ACADEMY</div><h3 style="font:700 20px Manrope;margin:7px 0 12px">Bắt đầu hành trình học cờ</h3><div class="lesson-grid"><div class="lesson"><b>01 · Luật chơi</b><span>Cách di chuyển của 6 loại quân và luật cơ bản.</span></div><div class="lesson"><b>02 · Chiến thuật</b><span>Chiếu, bắt quân, ghim quân và đòn đôi.</span></div><div class="lesson"><b>03 · Khai cuộc</b><span>Kiểm soát trung tâm và phát triển quân.</span></div></div></section>
 <div class="foot">CHESS EVOLUTION · Bản MVP thử nghiệm · Tiến bộ qua từng nước đi.</div></main>
 <div class="modal" id="promotion"><div class="dialog"><h3>Phong cấp tốt</h3><p>Chọn quân bạn muốn phong cấp.</p><select id="promoPiece"><option value="q">Hậu</option><option value="r">Xe</option><option value="b">Tượng</option><option value="n">Mã</option></select><button class="btn primary" id="promoOk" style="width:100%">Xác nhận</button></div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/1.4.0/chess.min.js"></script>
-<script>
+<script type="module">
+import { Chess } from "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm";
+window.Chess = Chess;
 (()=>{'use strict';const $=id=>document.getElementById(id);if(!window.Chess){$('status').textContent='Không tải được bộ luật cờ. Hãy kiểm tra kết nối Internet rồi tải lại trang.';return}
 const game=new Chess(),symbols={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'},files='abcdefgh';let selected=null,targets=[],flipped=false,mode='ai',human='w',pendingPromotion=null,lastMove=null;
 function squareName(r,c){return files[c]+(8-r)}function coords(s){return [8-Number(s[1]),files.indexOf(s[0])]}function legalFrom(s){return game.moves({square:s,verbose:true})}
