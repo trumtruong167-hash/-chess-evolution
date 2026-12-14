@@ -24,7 +24,7 @@ body{background:radial-gradient(ellipse at 50% -25%,#34404c 0,#111821 38%,#0b0f1
 .sq{font-size:clamp(34px,5.2vw,62px);transition:filter .12s}.sq.light{background:#e8dfcd}.sq.dark{background:#789078}
 .sq:hover{filter:brightness(1.08)}.sq.selected{box-shadow:inset 0 0 0 5px #e3bd79;z-index:1}
 .sq.legal:after{width:22%;height:22%;background:#253b2c88}.sq.capture:after{border:5px solid #c07861}
-.piece{filter:drop-shadow(0 2px 1px #0005);transform:translateY(-1px)}
+.piece{width:82%;height:82%;object-fit:contain;display:block;pointer-events:none;filter:drop-shadow(0 2px 1px #0005)}.sq .piece{color:inherit}
 .board-head{margin:0 3px 13px}.avatar{background:#2c3744;border:1px solid #43505e;border-radius:50%;width:34px;height:34px}
 .controls{gap:10px}.btn,select{border-radius:12px;padding:12px 15px}.btn{transition:.15s}.btn:hover{border-color:#8b785b;background:#293440}.btn.primary{background:linear-gradient(135deg,#e0c18a,#c69c5d);color:#171a1d;font-weight:800}
 .mode-row{background:#10161d;border:1px solid #303b47;border-radius:14px;padding:4px}.mode{border:0;border-radius:10px}.mode.active{background:#34302a;box-shadow:inset 0 0 0 1px #8b744f}
@@ -66,9 +66,19 @@ body{background:radial-gradient(ellipse at 50% -25%,#34404c 0,#111821 38%,#0b0f1
 import { Chess } from "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm";
 window.Chess = Chess;
 (()=>{'use strict';const $=id=>document.getElementById(id);if(!window.Chess){$('status').textContent='Không tải được bộ luật cờ. Hãy kiểm tra kết nối Internet rồi tải lại trang.';return}
-const game=new Chess(),symbols={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟'},files='abcdefgh';let selected=null,targets=[],flipped=false,mode='ai',human='w',pendingPromotion=null,lastMove=null;
+const game=new Chess(),files='abcdefgh';
+document.querySelectorAll('.navbtn').forEach(btn=>btn.addEventListener('click',()=>{
+ const page=btn.dataset.page;
+ document.querySelectorAll('.navbtn').forEach(b=>{b.classList.toggle('active',b===btn);b.setAttribute('aria-current',b===btn?'page':'false')});
+ const isPlay=page==='play';
+ document.querySelector('.hero').hidden=!isPlay;
+ document.querySelector('.layout').hidden=!isPlay;
+ document.querySelectorAll('.feature-page').forEach(section=>section.classList.toggle('active',section.id==='page-'+page));
+ window.scrollTo({top:0,behavior:'smooth'});
+}));
+let selected=null,targets=[],flipped=false,mode='ai',human='w',pendingPromotion=null,lastMove=null;
 function squareName(r,c){return files[c]+(8-r)}function coords(s){return [8-Number(s[1]),files.indexOf(s[0])]}function legalFrom(s){return game.moves({square:s,verbose:true})}
-function render(){const board=$('board');board.innerHTML='';const arr=game.board();for(let r=0;r<8;r++)for(let c=0;c<8;c++){const rr=flipped?7-r:r,cc=flipped?7-c:c,sq=squareName(rr,cc),p=arr[rr][cc],el=document.createElement('button');el.className='sq '+((rr+cc)%2?'dark':'light');el.setAttribute('aria-label',sq);if(selected===sq)el.classList.add('selected');if(lastMove&&(lastMove.from===sq||lastMove.to===sq))el.classList.add('last');if(targets.some(m=>m.to===sq))el.classList.add(p?'capture':'legal');if(p){const span=document.createElement('span');span.className='piece '+(p.color==='w'?'white':'black');span.textContent=symbols[p.color+p.type];el.append(span)}if(c===0){const co=document.createElement('span');co.className='coords';co.textContent=8-rr;el.append(co)}el.addEventListener('click',()=>tap(sq));board.append(el)}
+function render(){const board=$('board');board.innerHTML='';const arr=game.board();for(let r=0;r<8;r++)for(let c=0;c<8;c++){const rr=flipped?7-r:r,cc=flipped?7-c:c,sq=squareName(rr,cc),p=arr[rr][cc],el=document.createElement('button');el.className='sq '+((rr+cc)%2?'dark':'light');el.setAttribute('aria-label',sq);if(selected===sq)el.classList.add('selected');if(lastMove&&(lastMove.from===sq||lastMove.to===sq))el.classList.add('last');if(targets.some(m=>m.to===sq))el.classList.add(p?'capture':'legal');if(p){const piece=document.createElement('img');piece.className='piece '+(p.color==='w'?'white':'black');piece.src='https://lichess1.org/assets/piece/cburnett/'+p.color+p.type.toUpperCase()+'.svg';piece.alt=(p.color==='w'?'Trắng ':'Đen ')+({k:'Vua',q:'Hậu',r:'Xe',b:'Tượng',n:'Mã',p:'Tốt'}[p.type]);piece.draggable=false;el.append(piece)}if(c===0){const co=document.createElement('span');co.className='coords';co.textContent=8-rr;el.append(co)}el.addEventListener('click',()=>tap(sq));board.append(el)}
 $('turnText').textContent=game.isGameOver()?'Ván đấu kết thúc':(game.turn()==='w'?'Lượt Trắng':'Lượt Đen');$('gameState').textContent=game.isCheckmate()?'Chiếu hết':game.isDraw()?'Hòa':game.isCheck()?'Đang bị chiếu':'Đang chơi';renderMoves();updateStatus()}
 function renderMoves(){const ms=game.history();if(!ms.length){$('moves').textContent='Chưa có nước đi nào.';return}let out='';for(let i=0;i<ms.length;i+=2)out+='<div><span class="move-no">'+(i/2+1)+'.</span>'+ms[i]+'　'+(ms[i+1]||'')+'</div>';$('moves').innerHTML=out;$('moves').scrollTop=$('moves').scrollHeight}
 function updateStatus(){let t='Chọn một quân rồi chọn ô đích.';if(game.isCheckmate())t='<strong>Chiếu hết!</strong><br>'+(game.turn()==='w'?'Đen':'Trắng')+' thắng ván này.';else if(game.isDraw())t='<strong>Ván đấu hòa.</strong><br>Bạn có thể bắt đầu ván mới.';else if(game.isCheck())t='<strong>Chiếu!</strong><br>Vua đang bị tấn công — cần thoát chiếu.';else if(mode==='ai'&&game.turn()!==human)t='<strong>AI đang suy nghĩ…</strong><br>Đến lượt đối thủ.';$('status').innerHTML=t}
